@@ -286,8 +286,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         EnsureDraftIsClean();
         var selected = SelectedProfile ?? throw new DesktopInputException("Select a profile to delete.");
         await _workflow.DeleteProfileAsync(selected.Id, DeleteConfirmation);
-        await ReloadProfilesAsync();
         BeginNewProfile();
+        await ReloadProfilesAsync();
         StatusMessage = "Profile deleted from local storage.";
     });
 

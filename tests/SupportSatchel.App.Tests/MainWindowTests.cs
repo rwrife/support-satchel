@@ -133,6 +133,52 @@ public sealed class MainWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact]
+    public async Task DeletingSelectedProfileResetsDraftWithoutDirtyingRemainingList()
+    {
+        Directory.CreateDirectory(_root);
+        var workflow = new DesktopWorkflow(Path.Combine(_root, "profiles.db"), Path.Combine(_root, "runs"));
+        var configuration = ProfileConfigurationJson.Serialize(
+            [new CaptureSource { Id = "optional", Path = Path.Combine(_root, "optional.log") }],
+            RedactionSettings.CreateDefault(),
+            new ExportOptions());
+        await workflow.CreateProfileAsync(
+            "Remaining profile",
+            string.Empty,
+            configuration);
+        var deleted = await workflow.CreateProfileAsync(
+            "Deleted profile",
+            string.Empty,
+            configuration);
+        var viewModel = new MainWindowViewModel(workflow);
+        var window = new MainWindow { DataContext = viewModel };
+        window.Show();
+        await WaitForAsync(() => !viewModel.IsBusy && viewModel.Profiles.Count == 2);
+        viewModel.SelectedProfile = viewModel.Profiles.Single(item => item.Id == deleted.Id);
+        viewModel.DeleteConfirmation = deleted.Name;
+        window.UpdateLayout();
+
+        await viewModel.DeleteProfileAsync();
+        await WaitForAsync(() => !viewModel.IsBusy);
+        window.UpdateLayout();
+
+        Assert.False(viewModel.IsProfileDirty);
+        Assert.NotEqual(deleted.Name, viewModel.ProfileName);
+        if (viewModel.SelectedProfile is { } selectedProfile)
+        {
+            Assert.Contains(viewModel.Profiles, profile => profile.Id == selectedProfile.Id);
+            Assert.Equal(selectedProfile.Name, viewModel.ProfileName);
+        }
+        else
+        {
+            Assert.Equal(string.Empty, viewModel.ProfileName);
+        }
+
+        Assert.Single(viewModel.Profiles);
+        Assert.True(window.FindControl<ListBox>("ProfileList")!.IsEnabled);
+        window.Close();
+    }
+
     private static async Task WaitForAsync(Func<bool> condition)
     {
         var deadline = DateTime.UtcNow.AddSeconds(5);
