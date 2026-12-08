@@ -8,6 +8,7 @@ out/
 .vscode/
 *.user
 *.suo
+.worktrees/
 
 # Test outputs
 TestResults/
