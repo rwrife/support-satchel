@@ -185,11 +185,11 @@ testing.
 
 ### Windows 10/11 — PARTIAL (2026-12-08)
 
-- [ ] PARTIAL — relaunched the Release executable and confirmed the saved profile persisted; packaged deployment and standard-user privilege context were not separately verified.
-- [ ] PARTIAL — duplicated and typed-deleted a profile while another remained, then completed capture/review/exclude/export. The edit/save path was not separately exercised in this pass.
+- [ ] PARTIAL — launched the Release executable without elevation at medium integrity; an edited profile persisted after restarting the app. The account's Administrators group was deny-only, so packaged deployment and a non-administrator account remain unverified.
+- [x] PASS — profile creation, edit/save, duplication, typed deletion, and persistence after restart were verified. The real capture/review/exclude/export workflow also completed.
 - [ ] NOT RUN — keyboard-only pass at default, 125%, and 200% display scaling; verify focus visibility and no focus trap.
 - [ ] NOT RUN — Narrator pass for control names, list items, live status/error announcements, disabled export, and original-versus-sanitized panes.
-- [ ] NOT RUN — verify a denied/unreadable Windows path fails without displaying that path or source contents.
+- [x] PASS — capture from a protected required source failed with a generic error; the UI did not display the source path or contents.
 - [x] PASS — inspected the exported ZIP, report, and manifest: the test email and source path were absent, the included log was redacted, and the excluded runtime probe was not packaged.
 
 ### macOS — NOT RUN
@@ -201,7 +201,7 @@ testing.
 - [ ] NOT RUN — verify a denied privacy-protected path fails without displaying that path or source contents.
 - [ ] NOT RUN — inspect ZIP/report/manifest and confirm excluded/original secret data and provenance absolute paths are absent.
 
-**Acceptance blocker:** Windows acceptance remains partial and macOS acceptance
-is NOT RUN. Issue #6 must not be considered fully accepted or closed until the
-remaining real Windows and macOS manual UI/accessibility checks are completed
-and recorded.
+**Acceptance blocker:** Windows keyboard/scaling, Narrator, and packaged
+standard-user checks remain incomplete; macOS acceptance is NOT RUN. Issue #6
+must not be considered fully accepted or closed until the remaining real
+Windows and macOS manual UI/accessibility checks are completed and recorded.
